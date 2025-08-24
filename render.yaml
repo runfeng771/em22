@@ -1,0 +1,78 @@
+# Render Deployment Configuration
+# This file configures your application for deployment on Render
+
+services:
+  # Web Service
+  - type: web
+    name: nextjs-app
+    env: node
+    buildCommand: npm run render:build
+    startCommand: npm run render:start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: RENDER
+        value: "true"
+      # Database configuration - these will be set by Render's database add-on
+      # or you can set them manually in the Render dashboard
+      - key: DATABASE_URL
+        sync: false # Don't sync this value from local environment
+      - key: RENDER_DATABASE_URL
+        sync: false # Don't sync this value from local environment
+      - key: DATABASE_SSL
+        value: "true"
+    # Health check path for Render
+    healthCheck:
+      path: /api/health
+      interval: 30
+      timeout: 10
+      gracePeriod: 60
+    
+    # Instance configuration
+    instanceType: starter
+    numInstances: 1
+    
+    # Build and runtime directories
+    buildFilter:
+      paths:
+        - src/**
+        - prisma/**
+        - package.json
+        - package-lock.json
+        - scripts/**
+        - next.config.ts
+        - tailwind.config.ts
+        - tsconfig.json
+
+# Database Service (Optional - if you want Render to manage your database)
+# Uncomment this section if you want to use Render's PostgreSQL service
+# databases:
+#   - name: app-db
+#     databaseName: myapp
+#     user: myapp
+#     plan: free
+
+# Environment Groups (for different environments)
+envVarGroups:
+  - name: production
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: RENDER
+        value: "true"
+      - key: DATABASE_SSL
+        value: "true"
+  
+  - name: development
+    envVars:
+      - key: NODE_ENV
+        value: development
+      - key: DATABASE_URL
+        value: file:./dev.db
+
+# Cron Jobs (if needed)
+# cronJobs:
+#   - name: database-backup
+#     schedule: "0 2 * * *"  # Daily at 2 AM
+#     command: "node scripts/backup-database.js"
+#     timeZone: UTC
